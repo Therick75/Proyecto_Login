@@ -9,6 +9,9 @@
 /* Begin PBXBuildFile section */
 		A70C32E23007C12600D24EAB /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A70C32E13007C12600D24EAB /* GoogleSignIn */; };
 		A70C32E43007C12600D24EAB /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = A70C32E33007C12600D24EAB /* GoogleSignInSwift */; };
+		A70C32F73008A3B300D24EAB /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = A70C32F63008A3B300D24EAB /* FirebaseCore */; };
+		A70C32F93008A3BC00D24EAB /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A70C32F83008A3BC00D24EAB /* FirebaseAuth */; };
+		A70C32FB3008A3C700D24EAB /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A70C32FA3008A3C700D24EAB /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,17 +45,28 @@
 			buildActionMask = 2147483647;
 			files = (
 				A70C32E23007C12600D24EAB /* GoogleSignIn in Frameworks */,
+				A70C32F73008A3B300D24EAB /* FirebaseCore in Frameworks */,
 				A70C32E43007C12600D24EAB /* GoogleSignInSwift in Frameworks */,
+				A70C32FB3008A3C700D24EAB /* FirebaseFirestore in Frameworks */,
+				A70C32F93008A3BC00D24EAB /* FirebaseAuth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A70C32F53008A3B300D24EAB /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		A74E249C300759FC00EB2C9F = {
 			isa = PBXGroup;
 			children = (
 				A74E24A7300759FC00EB2C9F /* BiometricLogin */,
+				A70C32F53008A3B300D24EAB /* Frameworks */,
 				A74E24A6300759FC00EB2C9F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -87,6 +101,9 @@
 			packageProductDependencies = (
 				A70C32E13007C12600D24EAB /* GoogleSignIn */,
 				A70C32E33007C12600D24EAB /* GoogleSignInSwift */,
+				A70C32F63008A3B300D24EAB /* FirebaseCore */,
+				A70C32F83008A3BC00D24EAB /* FirebaseAuth */,
+				A70C32FA3008A3C700D24EAB /* FirebaseFirestore */,
 			);
 			productName = BiometricLogin;
 			productReference = A74E24A5300759FC00EB2C9F /* BiometricLogin.app */;
@@ -104,6 +121,7 @@
 				TargetAttributes = {
 					A74E24A4300759FC00EB2C9F = {
 						CreatedOnToolsVersion = 26.6;
+						LastSwiftMigration = 2660;
 					};
 				};
 			};
@@ -118,6 +136,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A70C32E03007C12600D24EAB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				A70C32EE3008A18F00D24EAB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A74E24A6300759FC00EB2C9F /* Products */;
@@ -271,6 +290,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3GP7TSX4ZD;
@@ -305,6 +325,8 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "BiometricLogin/BiometricLogin-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
@@ -317,6 +339,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3GP7TSX4ZD;
@@ -351,6 +374,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "BiometricLogin/BiometricLogin-Bridging-Header.h";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
@@ -390,6 +414,14 @@
 				minimumVersion = 9.2.0;
 			};
 		};
+		A70C32EE3008A18F00D24EAB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.16.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -402,6 +434,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A70C32E03007C12600D24EAB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
 			productName = GoogleSignInSwift;
+		};
+		A70C32F63008A3B300D24EAB /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A70C32EE3008A18F00D24EAB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		A70C32F83008A3BC00D24EAB /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A70C32EE3008A18F00D24EAB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		A70C32FA3008A3C700D24EAB /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A70C32EE3008A18F00D24EAB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
