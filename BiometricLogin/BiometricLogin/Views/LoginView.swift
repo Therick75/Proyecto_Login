@@ -5,11 +5,6 @@
 //  Created by Erick on 16/07/26.
 //
 
-//
-//  LoginView.swift
-//  BiometricLogin
-//
-
 import SwiftUI
 
 struct LoginView: View {
@@ -18,6 +13,20 @@ struct LoginView: View {
     @State private var email: String = ""
     @State private var password: String = ""
     @State private var goToRegister: Bool = false
+    @State private var enableBiometricLogin: Bool = true
+    @State private var localError: String?
+
+    private var biometricLabel: String {
+        switch BiometricManager.shared.biometricType {
+        case .faceID: return "Face ID"
+        case .touchID: return "Touch ID"
+        case .none: return "biometría"
+        }
+    }
+
+    private var isBiometricAvailable: Bool {
+        BiometricManager.shared.biometricType != .none
+    }
 
     var body: some View {
         NavigationStack {
@@ -25,44 +34,22 @@ struct LoginView: View {
                 AppBackground()
 
                 ScrollView {
-                    VStack(spacing: 26) {
+                    VStack(spacing: 24) {
+                        AuthHeader(
+                            title: "Iniciar sesión",
+                            subtitle: "Accede a tu cuenta de forma segura.",
+                            systemImage: "lock.shield"
+                        )
+                        .padding(.top, 36)
 
-                        // MARK: Header
-                        VStack(spacing: 10) {
-                            ZStack {
-                                Circle()
-                                    .fill(
-                                        LinearGradient(colors: [.purple, .blue],
-                                                       startPoint: .topLeading,
-                                                       endPoint: .bottomTrailing)
-                                    )
-                                    .frame(width: 78, height: 78)
-                                    .shadow(color: .purple.opacity(0.5), radius: 16, y: 8)
-                                Image(systemName: "lock.shield.fill")
-                                    .font(.system(size: 32))
-                                    .foregroundColor(.white)
-                            }
-                            .padding(.top, 40)
-
-                            Text("Bienvenido de nuevo")
-                                .font(.system(size: 26, weight: .bold))
-                                .foregroundColor(.white)
-
-                            Text("Inicia sesión para continuar")
-                                .font(.system(size: 14))
-                                .foregroundColor(.white.opacity(0.6))
-                        }
-
-                        if let error = authManager.errorMessage {
+                        if let error = localError ?? authManager.errorMessage {
                             ErrorBanner(message: error)
-                                .padding(.horizontal, 24)
                         }
 
-                        // MARK: Formulario
-                        VStack(spacing: 14) {
+                        FormPanel {
                             StyledTextField(
                                 title: "Correo electrónico",
-                                systemImage: "envelope.fill",
+                                systemImage: "envelope",
                                 text: $email,
                                 keyboardType: .emailAddress,
                                 textContentType: .emailAddress
@@ -70,76 +57,76 @@ struct LoginView: View {
 
                             StyledTextField(
                                 title: "Contraseña",
-                                systemImage: "lock.fill",
+                                systemImage: "lock",
                                 text: $password,
                                 isSecure: true,
                                 textContentType: .password
                             )
 
-                            HStack {
-                                Spacer()
-                                Button("¿Olvidaste tu contraseña?") {
-                                    // Aquí podrías llamar a Auth.auth().sendPasswordReset(withEmail:)
+                            if isBiometricAvailable {
+                                Toggle(isOn: $enableBiometricLogin) {
+                                    Label("Guardar acceso con \(biometricLabel)", systemImage: biometricLabel == "Face ID" ? "faceid" : "touchid")
+                                        .font(.system(size: 14, weight: .medium))
+                                        .foregroundStyle(AppTheme.text)
                                 }
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(.white.opacity(0.7))
+                                .tint(AppTheme.primary)
                             }
 
-                            PrimaryGradientButton(
+                            PrimaryButton(
                                 title: "Iniciar sesión",
+                                systemImage: "arrow.right",
                                 isLoading: authManager.isLoading
                             ) {
-                                Task {
-                                    await authManager.signIn(email: email, password: password)
-                                }
+                                signIn()
                             }
-                            .padding(.top, 4)
                         }
-                        .padding(.horizontal, 24)
 
-                        // MARK: Face ID (solo si está habilitado en este dispositivo)
-                        if authManager.isFaceIDLoginEnabled {
+                        if authManager.isFaceIDLoginEnabled, isBiometricAvailable {
                             Button {
                                 Task { await authManager.signInWithFaceID() }
                             } label: {
-                                VStack(spacing: 6) {
-                                    Image(systemName: "faceid")
-                                        .font(.system(size: 30))
-                                    Text("Entrar con Face ID")
-                                        .font(.system(size: 12, weight: .medium))
-                                }
-                                .foregroundColor(.white.opacity(0.85))
+                                StatusRow(
+                                    title: "Entrar con \(biometricLabel)",
+                                    subtitle: authManager.faceIDSavedEmail ?? "Cuenta guardada en este dispositivo",
+                                    systemImage: biometricLabel == "Face ID" ? "faceid" : "touchid",
+                                    tint: AppTheme.primary
+                                )
+                                .padding(14)
+                                .background(Color.white)
+                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .stroke(AppTheme.border, lineWidth: 1)
+                                )
                             }
+                            .buttonStyle(.plain)
                         }
 
-                        // MARK: Social
                         VStack(spacing: 14) {
                             OrDivider()
 
-                            SocialButton(title: "Continuar con Google", assetImage: "google_logo") {
+                            SecondaryButton(title: "Continuar con Google", systemImage: "globe") {
                                 Task { await authManager.signInWithGoogle() }
                             }
 
-                            SocialButton(title: "Continuar con Apple", systemImage: "apple.logo") {
+                            SecondaryButton(title: "Continuar con Apple", systemImage: "apple.logo") {
                                 authManager.signInWithApple()
                             }
                         }
-                        .padding(.horizontal, 24)
 
-                        // MARK: Ir a registro
                         HStack(spacing: 4) {
                             Text("¿No tienes cuenta?")
-                                .foregroundColor(.white.opacity(0.6))
-                            Button("Regístrate") {
+                                .foregroundStyle(AppTheme.secondaryText)
+                            TextLinkButton(title: "Regístrate") {
                                 goToRegister = true
                             }
-                            .foregroundColor(.white)
-                            .fontWeight(.semibold)
                         }
                         .font(.system(size: 14))
-                        .padding(.top, 6)
                         .padding(.bottom, 30)
                     }
+                    .padding(.horizontal, 24)
+                    .frame(maxWidth: 480)
+                    .frame(maxWidth: .infinity)
                 }
             }
             .navigationDestination(isPresented: $goToRegister) {
@@ -147,7 +134,38 @@ struct LoginView: View {
             }
             .navigationBarHidden(true)
         }
-        .onAppear { authManager.errorMessage = nil }
+        .onAppear {
+            authManager.errorMessage = nil
+            localError = nil
+            enableBiometricLogin = isBiometricAvailable
+        }
+    }
+
+    private func signIn() {
+        localError = nil
+        let emailTrim = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+
+        guard isValidEmail(emailTrim) else {
+            localError = "Ingresa un correo válido"
+            return
+        }
+
+        guard !password.isEmpty else {
+            localError = "Ingresa tu contraseña"
+            return
+        }
+
+        Task {
+            await authManager.signIn(email: emailTrim, password: password)
+            if authManager.errorMessage == nil, enableBiometricLogin, isBiometricAvailable {
+                authManager.enableFaceIDLogin(email: emailTrim, password: password)
+            }
+        }
+    }
+
+    private func isValidEmail(_ email: String) -> Bool {
+        let regex = "^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+        return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: email)
     }
 }
 

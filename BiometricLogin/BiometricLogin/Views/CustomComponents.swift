@@ -5,48 +5,119 @@
 //  Created by Erick on 16/07/26.
 //
 
-//
-//  CustomComponents.swift
-//  BiometricLogin
-//
-//  Componentes de UI reutilizables para mantener una identidad visual
-//  consistente y llamativa en Login y Registro.
-//
-
 import SwiftUI
 
-// MARK: - Paleta / Fondo llamativo
+// MARK: - Design System
+
+enum AppTheme {
+    static let background = Color(red: 0.97, green: 0.98, blue: 1.00)
+    static let surface = Color.white
+    static let primary = Color(red: 0.08, green: 0.12, blue: 0.22)
+    static let primaryPressed = Color(red: 0.04, green: 0.07, blue: 0.14)
+    static let accent = Color(red: 0.00, green: 0.55, blue: 0.49)
+    static let accentSoft = Color(red: 0.85, green: 0.98, blue: 0.95)
+    static let support = Color(red: 0.97, green: 0.66, blue: 0.26)
+    static let supportSoft = Color(red: 1.00, green: 0.95, blue: 0.86)
+    static let text = Color(red: 0.08, green: 0.09, blue: 0.12)
+    static let secondaryText = Color(red: 0.42, green: 0.46, blue: 0.54)
+    static let placeholder = Color(red: 0.60, green: 0.65, blue: 0.73)
+    static let border = Color(red: 0.86, green: 0.89, blue: 0.94)
+    static let fieldBackground = Color(red: 0.98, green: 0.99, blue: 1.00)
+    static let danger = Color(red: 0.78, green: 0.13, blue: 0.18)
+    static let dangerBackground = Color(red: 1.00, green: 0.93, blue: 0.93)
+
+    static let primaryGradient = LinearGradient(
+        colors: [primary, Color(red: 0.05, green: 0.35, blue: 0.47), accent],
+        startPoint: .leading,
+        endPoint: .trailing
+    )
+}
 
 struct AppBackground: View {
     var body: some View {
-        LinearGradient(
-            colors: [
-                Color(red: 0.11, green: 0.11, blue: 0.24),
-                Color(red: 0.29, green: 0.13, blue: 0.42),
-                Color(red: 0.05, green: 0.4, blue: 0.5)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+        ZStack {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.94, green: 0.98, blue: 1.00),
+                    AppTheme.background,
+                    Color(red: 1.00, green: 0.97, blue: 0.92)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+
+            VStack(spacing: 0) {
+                Rectangle()
+                    .fill(AppTheme.accent.opacity(0.10))
+                    .frame(height: 170)
+                Spacer()
+                Rectangle()
+                    .fill(AppTheme.support.opacity(0.08))
+                    .frame(height: 120)
+            }
+        }
         .ignoresSafeArea()
-        .overlay(
-            Circle()
-                .fill(Color.white.opacity(0.05))
-                .frame(width: 300, height: 300)
-                .blur(radius: 40)
-                .offset(x: -140, y: -300)
-        )
-        .overlay(
-            Circle()
-                .fill(Color.purple.opacity(0.15))
-                .frame(width: 260, height: 260)
-                .blur(radius: 50)
-                .offset(x: 160, y: 340)
-        )
     }
 }
 
-// MARK: - TextField estilizado
+struct AuthHeader: View {
+    let title: String
+    let subtitle: String
+    let systemImage: String
+
+    var body: some View {
+        VStack(spacing: 16) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(AppTheme.primaryGradient)
+                    .frame(width: 76, height: 76)
+                    .shadow(color: AppTheme.accent.opacity(0.28), radius: 18, x: 0, y: 10)
+
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Color.white.opacity(0.34), lineWidth: 1)
+                    .frame(width: 64, height: 64)
+
+                Image(systemName: systemImage)
+                    .font(.system(size: 31, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+            .accessibilityHidden(true)
+
+            VStack(spacing: 7) {
+                Text(title)
+                    .font(.system(size: 31, weight: .bold))
+                    .foregroundStyle(AppTheme.text)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(subtitle)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+}
+
+struct FormPanel<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 18) {
+            content
+        }
+        .padding(20)
+        .background(AppTheme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(Color.white.opacity(0.72), lineWidth: 1)
+        )
+        .shadow(color: AppTheme.primary.opacity(0.08), radius: 24, x: 0, y: 12)
+    }
+}
 
 struct StyledTextField: View {
     let title: String
@@ -57,164 +128,203 @@ struct StyledTextField: View {
     var textContentType: UITextContentType? = nil
 
     @State private var showPassword: Bool = false
+    @FocusState private var isFocused: Bool
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: systemImage)
-                .foregroundColor(.white.opacity(0.7))
-                .frame(width: 20)
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(AppTheme.text)
 
-            Group {
-                if isSecure && !showPassword {
-                    SecureField("", text: $text, prompt: placeholder)
-                } else {
-                    TextField("", text: $text, prompt: placeholder)
+            HStack(spacing: 12) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(isFocused ? AppTheme.accent : AppTheme.secondaryText)
+                    .frame(width: 22, height: 22)
+                    .background((isFocused ? AppTheme.accentSoft : Color.clear))
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+
+                Group {
+                    if isSecure && !showPassword {
+                        SecureField("", text: $text, prompt: placeholder)
+                    } else {
+                        TextField("", text: $text, prompt: placeholder)
+                    }
+                }
+                .keyboardType(keyboardType)
+                .textContentType(textContentType)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .foregroundStyle(AppTheme.text)
+                .focused($isFocused)
+
+                if isSecure {
+                    Button {
+                        showPassword.toggle()
+                    } label: {
+                        Image(systemName: showPassword ? "eye.slash" : "eye")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .frame(width: 34, height: 34)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(showPassword ? "Ocultar contraseña" : "Mostrar contraseña")
                 }
             }
-            .keyboardType(keyboardType)
-            .textContentType(textContentType)
-            .autocapitalization(.none)
-            .disableAutocorrection(true)
-            .foregroundColor(.white)
-
-            if isSecure {
-                Button {
-                    showPassword.toggle()
-                } label: {
-                    Image(systemName: showPassword ? "eye.slash.fill" : "eye.fill")
-                        .foregroundColor(.white.opacity(0.6))
-                }
-            }
+            .frame(minHeight: 50)
+            .padding(.horizontal, 14)
+            .background(AppTheme.fieldBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(isFocused ? AppTheme.accent : AppTheme.border, lineWidth: isFocused ? 1.6 : 1)
+            )
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.08))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color.white.opacity(0.15), lineWidth: 1)
-        )
     }
 
     private var placeholder: Text {
-        Text(title).foregroundColor(.white.opacity(0.45))
+        Text(title).foregroundColor(AppTheme.placeholder)
     }
 }
 
-// MARK: - Botón primario (degradado)
-
-struct PrimaryGradientButton: View {
+struct PrimaryButton: View {
     let title: String
+    var systemImage: String? = nil
     var isLoading: Bool = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(red: 0.45, green: 0.28, blue: 0.95), Color(red: 0.2, green: 0.6, blue: 0.95)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .shadow(color: Color.purple.opacity(0.4), radius: 12, x: 0, y: 8)
-
+            HStack(spacing: 10) {
                 if isLoading {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 } else {
+                    if let systemImage {
+                        Image(systemName: systemImage)
+                            .font(.system(size: 16, weight: .bold))
+                    }
                     Text(title)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(.white)
+                        .font(.system(size: 16, weight: .bold))
                 }
             }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 54)
+            .background(isLoading ? AnyShapeStyle(AppTheme.primary.opacity(0.72)) : AnyShapeStyle(AppTheme.primaryGradient))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .shadow(color: AppTheme.accent.opacity(isLoading ? 0 : 0.26), radius: 14, x: 0, y: 8)
         }
-        .frame(height: 54)
         .disabled(isLoading)
+        .buttonStyle(.plain)
     }
 }
 
-// MARK: - Botón social (Google / Apple)
-
-struct SocialButton: View {
+struct SecondaryButton: View {
     let title: String
-    let systemImage: String?
-    let assetImage: String?
+    let systemImage: String
     let action: () -> Void
-
-    init(title: String, systemImage: String? = nil, assetImage: String? = nil, action: @escaping () -> Void) {
-        self.title = title
-        self.systemImage = systemImage
-        self.assetImage = assetImage
-        self.action = action
-    }
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: 16, weight: .semibold))
-                } else if let assetImage {
-                    Image(assetImage)
-                        .resizable()
-                        .frame(width: 18, height: 18)
-                }
+            HStack(spacing: 12) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(AppTheme.primary)
+                    .frame(width: 30, height: 30)
+                    .background(AppTheme.accentSoft)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
                 Text(title)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(AppTheme.text)
             }
-            .foregroundColor(.white)
             .frame(maxWidth: .infinity)
-            .frame(height: 50)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Color.white.opacity(0.08))
-            )
+            .frame(height: 54)
+            .background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                    .stroke(AppTheme.border, lineWidth: 1)
             )
         }
+        .buttonStyle(.plain)
     }
 }
 
-// MARK: - Separador "o continúa con"
+struct TextLinkButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(title, action: action)
+            .font(.system(size: 14, weight: .bold))
+            .foregroundStyle(AppTheme.accent)
+    }
+}
 
 struct OrDivider: View {
     var body: some View {
-        HStack {
-            Rectangle().fill(Color.white.opacity(0.15)).frame(height: 1)
+        HStack(spacing: 12) {
+            Rectangle().fill(AppTheme.border).frame(height: 1)
             Text("o continúa con")
-                .font(.system(size: 12))
-                .foregroundColor(.white.opacity(0.5))
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize()
-            Rectangle().fill(Color.white.opacity(0.15)).frame(height: 1)
+            Rectangle().fill(AppTheme.border).frame(height: 1)
         }
     }
 }
-
-// MARK: - Banner de error
 
 struct ErrorBanner: View {
     let message: String
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 15, weight: .semibold))
             Text(message)
                 .font(.system(size: 13, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer()
+            Spacer(minLength: 0)
         }
-        .foregroundColor(.white)
+        .foregroundStyle(AppTheme.danger)
         .padding(12)
-        .background(
+        .background(AppTheme.dangerBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.red.opacity(0.35))
+                .stroke(AppTheme.danger.opacity(0.18), lineWidth: 1)
         )
+    }
+}
+
+struct StatusRow: View {
+    let title: String
+    let subtitle: String
+    let systemImage: String
+    var tint: Color = AppTheme.accent
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 34, height: 34)
+                .background(tint.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(AppTheme.text)
+                Text(subtitle)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 0)
+        }
     }
 }

@@ -5,11 +5,6 @@
 //  Created by Erick on 16/07/26.
 //
 
-//
-//  RegisterView.swift
-//  BiometricLogin
-//
-
 import SwiftUI
 
 struct RegisterView: View {
@@ -21,12 +16,15 @@ struct RegisterView: View {
     @State private var email: String = ""
     @State private var password: String = ""
     @State private var confirmPassword: String = ""
-    @State private var habilitarFaceID: Bool = true
-
+    @State private var habilitarBiometria: Bool = true
     @State private var localError: String?
 
     private var biometricLabel: String {
-        BiometricManager.shared.biometricType == .faceID ? "Face ID" : "Touch ID"
+        switch BiometricManager.shared.biometricType {
+        case .faceID: return "Face ID"
+        case .touchID: return "Touch ID"
+        case .none: return "biometría"
+        }
     }
 
     private var isBiometricAvailable: Bool {
@@ -38,37 +36,27 @@ struct RegisterView: View {
             AppBackground()
 
             ScrollView {
-                VStack(spacing: 22) {
-
-                    VStack(spacing: 8) {
-                        Image(systemName: "person.crop.circle.badge.plus")
-                            .font(.system(size: 46))
-                            .foregroundColor(.white)
-                            .padding(.top, 30)
-
-                        Text("Crea tu cuenta")
-                            .font(.system(size: 26, weight: .bold))
-                            .foregroundColor(.white)
-
-                        Text("Regístrate para empezar")
-                            .font(.system(size: 14))
-                            .foregroundColor(.white.opacity(0.6))
-                    }
+                VStack(spacing: 24) {
+                    AuthHeader(
+                        title: "Crear cuenta",
+                        subtitle: "Completa tus datos para configurar tu acceso.",
+                        systemImage: "person.badge.plus"
+                    )
+                    .padding(.top, 36)
 
                     if let error = localError ?? authManager.errorMessage {
                         ErrorBanner(message: error)
-                            .padding(.horizontal, 24)
                     }
 
-                    VStack(spacing: 14) {
-                        HStack(spacing: 12) {
-                            StyledTextField(title: "Nombre", systemImage: "person.fill", text: $nombre, textContentType: .givenName)
-                            StyledTextField(title: "Apellido", systemImage: "person.fill", text: $apellido, textContentType: .familyName)
+                    FormPanel {
+                        HStack(alignment: .top, spacing: 12) {
+                            StyledTextField(title: "Nombre", systemImage: "person", text: $nombre, textContentType: .givenName)
+                            StyledTextField(title: "Apellido", systemImage: "person", text: $apellido, textContentType: .familyName)
                         }
 
                         StyledTextField(
                             title: "Correo electrónico",
-                            systemImage: "envelope.fill",
+                            systemImage: "envelope",
                             text: $email,
                             keyboardType: .emailAddress,
                             textContentType: .emailAddress
@@ -76,7 +64,7 @@ struct RegisterView: View {
 
                         StyledTextField(
                             title: "Contraseña",
-                            systemImage: "lock.fill",
+                            systemImage: "lock",
                             text: $password,
                             isSecure: true,
                             textContentType: .newPassword
@@ -84,65 +72,72 @@ struct RegisterView: View {
 
                         StyledTextField(
                             title: "Confirmar contraseña",
-                            systemImage: "lock.rotation",
+                            systemImage: "checkmark.shield",
                             text: $confirmPassword,
                             isSecure: true,
                             textContentType: .newPassword
                         )
 
                         if isBiometricAvailable {
-                            Toggle(isOn: $habilitarFaceID) {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "faceid")
-                                    Text("Habilitar inicio de sesión con \(biometricLabel)")
-                                        .font(.system(size: 13, weight: .medium))
-                                }
-                                .foregroundColor(.white.opacity(0.85))
+                            Toggle(isOn: $habilitarBiometria) {
+                                Label("Activar \(biometricLabel)", systemImage: biometricLabel == "Face ID" ? "faceid" : "touchid")
+                                    .font(.system(size: 14, weight: .medium))
+                                    .foregroundStyle(AppTheme.text)
                             }
-                            .tint(.purple)
-                            .padding(.top, 4)
+                            .tint(AppTheme.primary)
                         }
 
-                        PrimaryGradientButton(
+                        PrimaryButton(
                             title: "Crear cuenta",
+                            systemImage: "checkmark",
                             isLoading: authManager.isLoading
                         ) {
                             registrar()
                         }
-                        .padding(.top, 6)
                     }
-                    .padding(.horizontal, 24)
 
                     HStack(spacing: 4) {
                         Text("¿Ya tienes cuenta?")
-                            .foregroundColor(.white.opacity(0.6))
-                        Button("Inicia sesión") {
+                            .foregroundStyle(AppTheme.secondaryText)
+                        TextLinkButton(title: "Inicia sesión") {
                             dismiss()
                         }
-                        .foregroundColor(.white)
-                        .fontWeight(.semibold)
                     }
                     .font(.system(size: 14))
-                    .padding(.top, 4)
                     .padding(.bottom, 30)
                 }
+                .padding(.horizontal, 24)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
             }
         }
-        .navigationBarHidden(true)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(AppTheme.primary)
+                        .frame(width: 36, height: 36)
+                }
+                .accessibilityLabel("Volver")
+            }
+        }
         .onAppear {
             authManager.errorMessage = nil
             localError = nil
+            habilitarBiometria = isBiometricAvailable
         }
     }
-
-    // MARK: - Validación + registro
 
     private func registrar() {
         localError = nil
 
-        let nombreTrim = nombre.trimmingCharacters(in: .whitespaces)
-        let apellidoTrim = apellido.trimmingCharacters(in: .whitespaces)
-        let emailTrim = email.trimmingCharacters(in: .whitespaces).lowercased()
+        let nombreTrim = nombre.trimmingCharacters(in: .whitespacesAndNewlines)
+        let apellidoTrim = apellido.trimmingCharacters(in: .whitespacesAndNewlines)
+        let emailTrim = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
         guard !nombreTrim.isEmpty, !apellidoTrim.isEmpty else {
             localError = "Ingresa tu nombre y apellido"
@@ -169,8 +164,7 @@ struct RegisterView: View {
                 password: password
             )
 
-            // Si el registro fue exitoso (no hay error) y el usuario quiere Face ID
-            if authManager.errorMessage == nil, habilitarFaceID, isBiometricAvailable {
+            if authManager.errorMessage == nil, habilitarBiometria, isBiometricAvailable {
                 authManager.enableFaceIDLogin(email: emailTrim, password: password)
             }
         }

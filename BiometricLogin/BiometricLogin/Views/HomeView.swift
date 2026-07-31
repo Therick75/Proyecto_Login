@@ -5,105 +5,114 @@
 //  Created by Erick on 16/07/26.
 //
 
-//
-//  HomeView.swift
-//  BiometricLogin
-//
-
 import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject var authManager: AuthManager
-    @State private var faceIDOn: Bool = false
+
+    private var displayName: String {
+        authManager.userProfile?.nombreCompleto.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+        ? authManager.userProfile?.nombreCompleto ?? "Usuario"
+        : authManager.currentUser?.displayName ?? "Usuario"
+    }
+
+    private var biometricLabel: String {
+        switch BiometricManager.shared.biometricType {
+        case .faceID: return "Face ID"
+        case .touchID: return "Touch ID"
+        case .none: return "Biometría"
+        }
+    }
 
     var body: some View {
         ZStack {
             AppBackground()
 
-            VStack(spacing: 24) {
-                Spacer()
+            ScrollView {
+                VStack(spacing: 24) {
+                    header
+                        .padding(.top, 36)
 
-                ZStack {
-                    Circle()
-                        .fill(LinearGradient(colors: [.purple, .blue], startPoint: .top, endPoint: .bottom))
-                        .frame(width: 96, height: 96)
-                        .shadow(color: .purple.opacity(0.5), radius: 20, y: 10)
-
-                    Text(initials)
-                        .font(.system(size: 32, weight: .bold))
-                        .foregroundColor(.white)
-                }
-
-                VStack(spacing: 4) {
-                    Text(authManager.userProfile?.nombreCompleto ?? authManager.currentUser?.displayName ?? "Usuario")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(.white)
-
-                    Text(authManager.currentUser?.email ?? "")
-                        .font(.system(size: 14))
-                        .foregroundColor(.white.opacity(0.6))
-                }
-
-                if BiometricManager.shared.biometricType != .none {
-                    VStack(spacing: 10) {
-                        Toggle(isOn: $faceIDOn) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "faceid")
-                                Text("Inicio de sesión con Face ID")
-                                    .font(.system(size: 14, weight: .medium))
-                            }
-                            .foregroundColor(.white)
-                        }
-                        .tint(.purple)
-                        .padding(16)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14)
-                                .fill(Color.white.opacity(0.08))
+                    FormPanel {
+                        StatusRow(
+                            title: "Sesión activa",
+                            subtitle: authManager.currentUser?.email ?? "Cuenta autenticada",
+                            systemImage: "checkmark.seal.fill",
+                            tint: AppTheme.accent
                         )
-                        .onChange(of: faceIDOn) { _, newValue in
-                            if newValue, let email = authManager.currentUser?.email {
-                                // Nota: para asociar Face ID de forma segura fuera del flujo
-                                // de registro, idealmente se le pide reingresar su password.
-                                // Aquí se asume que ya se guardó durante login/registro.
-                                _ = email
-                            } else {
-                                authManager.disableFaceIDLogin()
-                            }
+
+                        Divider()
+
+                        if BiometricManager.shared.biometricType != .none {
+                            StatusRow(
+                                title: authManager.isFaceIDLoginEnabled ? "\(biometricLabel) activado" : "\(biometricLabel) no configurado",
+                                subtitle: authManager.isFaceIDLoginEnabled ? "Podrás entrar rápido desde este dispositivo." : "Actívalo al iniciar sesión con correo y contraseña.",
+                                systemImage: biometricLabel == "Face ID" ? "faceid" : "touchid",
+                                tint: authManager.isFaceIDLoginEnabled ? AppTheme.primary : AppTheme.secondaryText
+                            )
+                        } else {
+                            StatusRow(
+                                title: "Biometría no disponible",
+                                subtitle: "Este dispositivo no reporta Face ID ni Touch ID para la app.",
+                                systemImage: "lock.slash",
+                                tint: AppTheme.secondaryText
+                            )
                         }
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 10)
-                }
 
-                Spacer()
-
-                Button {
-                    authManager.signOut()
-                } label: {
-                    HStack {
-                        Image(systemName: "rectangle.portrait.and.arrow.right")
-                        Text("Cerrar sesión")
+                    PrimaryButton(title: "Cerrar sesión", systemImage: "rectangle.portrait.and.arrow.right") {
+                        authManager.signOut()
                     }
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 50)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14)
-                            .fill(Color.red.opacity(0.35))
-                    )
+                    .padding(.top, 8)
+
+                    Spacer(minLength: 24)
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 30)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
             }
-        }
-        .onAppear {
-            faceIDOn = authManager.isFaceIDLoginEnabled
         }
     }
 
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text("Inicio")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+
+            HStack(alignment: .center, spacing: 16) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(AppTheme.primary)
+                        .frame(width: 64, height: 64)
+
+                    Text(initials)
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+                .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(displayName)
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundStyle(AppTheme.text)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+
+                    Text("Tu cuenta está protegida")
+                        .font(.system(size: 15))
+                        .foregroundStyle(AppTheme.secondaryText)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var initials: String {
-        let nombre = authManager.userProfile?.nombre ?? authManager.currentUser?.displayName ?? "U"
-        return String(nombre.prefix(1)).uppercased()
+        let parts = displayName.split(separator: " ")
+        let first = parts.first?.first.map(String.init) ?? "U"
+        let second = parts.dropFirst().first?.first.map(String.init) ?? ""
+        return (first + second).uppercased()
     }
 }
 
